@@ -63,6 +63,8 @@ services:
     restart: unless-stopped
     volumes:
       - .:/var/www/html/clubpro
+      - ./config/.mysql.cnf:/tmp/.mysql.cnf  
+      - ./config/aws.credentials:/root/.aws/credentials:ro 
     depends_on:
       - db
     environment:
