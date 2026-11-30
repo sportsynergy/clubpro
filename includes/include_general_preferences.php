@@ -160,9 +160,9 @@
                   <option value="y"
                   <? 
 
-                  if($generalPreferences["allowplayerslooking "] =='y'){ echo "selected";} ?>>Yes</option>
+                  if($generalPreferences["allowplayerslooking"] =='y'){ echo "selected";} ?>>Yes</option>
                     <option value="n"
-                  <? if($generalPreferences["allowplayerslooking "] =='n'){ echo "selected";} ?>>No</option>
+                  <? if($generalPreferences["allowplayerslooking"] =='n'){ echo "selected";} ?>>No</option>
               </select>
              <div id="allowmatchlookinghelp" class="form-text">Allows players to not specify an opppoent and have the system find a suitable match.</div>
       </div>

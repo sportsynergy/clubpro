@@ -57,7 +57,7 @@ if (isset($_POST['action']) && $_POST['action'] == "removeCourtEvent") {
 
 $reservationPolicies = load_reservation_policies(get_siteid());
 $skillRangePolicies = load_skill_range_policies(get_siteid());
-$scrollingMessages = load_scrolling_messages(get_siteid());
+$messagePreferences = load_scrolling_messages(get_siteid());
 $generalPreferences = load_general_preferences(get_siteid());
 $courtEvents = load_court_events(get_siteid());
 
@@ -177,10 +177,12 @@ function load_scrolling_messages($siteid) {
     /* load up the user's details */
 
     //if userid exists then the club administrator is updating a users account
-    $qid = db_query("SELECT messages.message, messages.enable
+    $qid = db_query("SELECT messages.message AS clubnewsmessages, messages.enable
                          FROM tblMessages messages
                          WHERE messages.siteid = $siteid
-                         AND messages.messagetypeid = 1");
+                         AND messages.messagetypeid = 2
+                         ORDER BY messages.id DESC
+                         LIMIT 1");
     return db_fetch_array($qid);
 }
 /** 
@@ -201,6 +203,7 @@ function load_general_preferences($siteid) {
 								clubsite.reminders,
                                 clubsite.showplayernames,
                                 clubsite.requirelogin,
+                                clubsite.allowplayerslooking,
                                 clubsite.autocancelincompletes
                          FROM tblClubSites clubsite
                          WHERE clubsite.siteid = $siteid");

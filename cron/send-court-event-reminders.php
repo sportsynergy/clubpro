@@ -11,10 +11,14 @@ $service->sendReminders();
 class CourtEventReminderService{
 
     public function sendReminders(){
+        
+        if (isDebugEnabled(2)) logMessage("CourtEventReminderService.sendReminders: Starting up.");
+        
         $query = "SELECT sites.siteid, sites.sitename, sites.reminders, clubs.clubname, clubs.timezone
                     FROM tblClubSites sites
                     INNER JOIN tblClubs clubs ON sites.clubid = clubs.clubid
-                    WHERE sites.reminders IN ('5','6','7','8','9','10','24')";
+                    WHERE sites.reminders IN ('5','6','7','8','9','10','24')
+                    AND sites.enable = TRUE;";
 
         $sites = db_query($query);
 
@@ -34,7 +38,7 @@ class CourtEventReminderService{
 
             if ($reminderSetting === '24') {
                 if ($currentMinute !== '00') {
-                    continue;
+                   continue;
                 }
 
                 $startTime = $intervalTime + (23 * 60 * 60);

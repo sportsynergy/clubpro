@@ -56,9 +56,7 @@ function manageCourtEvent(eventid)
       <th></th>
     </tr>
     <? 
-              while($courtEvent = mysqli_fetch_array($courtEvents)){
-                  $rc = (($rownum/2 - intval($rownum/2)) > .1) ? "darkrow" : "lightrow";
-              ?>
+              while($courtEvent = mysqli_fetch_array($courtEvents)){ ?>
     <tr> 
       <td>
         <?=$courtEvent['eventname'] ?>

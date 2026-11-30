@@ -31,8 +31,8 @@ function wipeOutClubMessages()
 
 <div class="mb-3">
 
-    <textarea cols="60" rows="8" class="form-control" id="clubnewsmessages" name="clubnewsmessages" onKeyDown="limitText(this.form.clubnewsmessages,this.form.remLen2,1000);" onKeyUp="limitText(this.form.clubnewsmessages,this.form.remLen2,1000);"><?=$messagePreferences['clubnewsmessages']?></textarea>
-    <div class="form-text"> You have <input readonly type="text" name="remLen2" size="3" value="<?=1000 - strlen($messagePreferences['clubnewsmessages']);?>"> characters remaining. </div>
+    <textarea cols="60" rows="8" class="form-control" id="clubnewsmessages" name="clubnewsmessages" onKeyDown="limitText(this.form.clubnewsmessages,this.form.remLen2,1000);" onKeyUp="limitText(this.form.clubnewsmessages,this.form.remLen2,1000);"><?=$messagePreferences['clubnewsmessages'] ?? ''?></textarea>
+    <div class="form-text"> You have <input readonly type="text" name="remLen2" size="3" value="<?=1000 - strlen($messagePreferences['clubnewsmessages'] ?? '');?>"> characters remaining. </div>
   </div>  
 
   

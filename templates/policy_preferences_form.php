@@ -49,16 +49,15 @@
 
 
 // Calculate current tab index
-if($_REQUEST["preferenceType"]=="skill"){
+$preferenceType = $_REQUEST["preferenceType"] ?? "general";
+$currentTabIndex = 0;
+if ($preferenceType == "skill") {
 	$currentTabIndex = 1;
-}
-if($_REQUEST["preferenceType"]=="schedule"){
+} else if ($preferenceType == "schedule") {
 	$currentTabIndex = 2;
-}
-else if($_REQUEST["preferenceType"]=="message"  ) {
+} else if ($preferenceType == "message") {
 	$currentTabIndex = 3;
-}
-else if($_REQUEST["preferenceType"]=="court_events"  ) {
+} else if ($preferenceType == "court_events") {
 	$currentTabIndex = 4;
 }
 
