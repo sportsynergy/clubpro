@@ -76,6 +76,7 @@ services:
     volumes:
       - .:/var/www/html/clubpro
       - ./config/.mysql.cnf:/tmp/.mysql.cnf  # have to set this up
+      - ./config/aws.credentials:/.aws/credentials:ro # have to set this up
     depends_on:
       - db
     environment:
