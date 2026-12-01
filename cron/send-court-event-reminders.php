@@ -38,6 +38,10 @@ class CourtEventReminderService{
 
             if ($reminderSetting === '24') {
                 if ($currentMinute !== '00') {
+                   $skipMessage = "CourtEventReminderService.sendReminders: {$site['sitename']} has a remindersetting of {$site['reminders']} but the current minute is not 00, skipping.";
+                   if (isDebugEnabled(2)) {
+                       logMessage($skipMessage);
+                   }
                    continue;
                 }
 
@@ -45,7 +49,11 @@ class CourtEventReminderService{
                 $endTime = $intervalTime + (24 * 60 * 60);
             } else {
                 if ($currentHour !== (int)$reminderSetting || $currentMinute !== '00') {
-                    continue;
+                   $skipMessage = "CourtEventReminderService.sendReminders: {$site['sitename']} has a remindersetting of {$site['reminders']} but the current hour is not {$reminderSetting} or the current minute is not 00, skipping.";
+                   if (isDebugEnabled(2)) {
+                       logMessage($skipMessage);
+                   }
+                   continue;    
                 }
 
                 $startTime = $localTime;
@@ -64,7 +72,7 @@ class CourtEventReminderService{
         }
 
         //if no sites were found, log a message
-        if (mysqli_num_rows($sites) === 0) {
+        if (mysqli_num_rows($sites) == 0) {
             if (isDebugEnabled(2)) {
                 logMessage("CourtEventReminderService.sendReminders: No sites found with reminders enabled.");
             }
