@@ -52,8 +52,11 @@ class CourtEventReminderService{
                 $endTime = $intervalTime + (24 * 60 * 60);
             }
 
+            $starttimestring = gmdate("Y-m-d H:i:s", $startTime);
+            $endtimestring = gmdate("Y-m-d H:i:s", $endTime);
+
             if (isDebugEnabled(2)) {
-                logMessage("CourtEventReminderService.sendReminders: processing {$site['sitename']} from $startTime to $endTime");
+                logMessage("CourtEventReminderService.sendReminders:  {$site['sitename']} has a remindersetting of {$site['reminders']} processing for $starttimestring to $endtimestring");
             }
 
             $_SESSION["siteprefs"] = getSitePreferences($site['siteid']);
