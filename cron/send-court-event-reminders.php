@@ -63,6 +63,15 @@ class CourtEventReminderService{
             $this->sendSiteReminders($site, $startTime, $endTime);
         }
 
+        //if no sites were found, log a message
+        if (mysqli_num_rows($sites) === 0) {
+            if (isDebugEnabled(2)) {
+                logMessage("CourtEventReminderService.sendReminders: No sites found with reminders enabled.");
+            }
+        }   
+
+        if (isDebugEnabled(2)) logMessage("CourtEventReminderService.sendReminders: Finished.");
+
         unset($_SESSION["siteprefs"]);
     }
 
