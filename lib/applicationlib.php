@@ -93,6 +93,7 @@ function sendses_clubmail($subject, $to_emails, $content, $category ){
 
 	$char_set = 'UTF-8';
 	$sender_email = 'Player Mailer <player.mailer@sportsynergy.net>';
+	$replyto_email = get_userfullname() . " <" . get_email() . ">";
 
 	foreach ($to_emails as $k=>$v){
 
@@ -109,7 +110,7 @@ function sendses_clubmail($subject, $to_emails, $content, $category ){
 				'Destination' => [
 					'ToAddresses' => [$k],
 				],
-				'ReplyToAddresses' => [$sender_email],
+				'ReplyToAddresses' => [$replyto_email],
 				'Source' => $sender_email,
 				'Message' => [
 		
