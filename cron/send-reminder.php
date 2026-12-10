@@ -164,9 +164,10 @@ class ReminderService{
 			
 			$in24hours = $interval_time + (60*60*24);
 
-			if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.checkFor24HoursAhead: checking for reservations at $in24hours");
+			if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.checkFor24HoursAhead: checking .".$sites_array['sitename']." for reservations at $in24hours");
 
-			// Get the reservations 
+			// Get the reservations that are 24 hours from now for this site 
+
 			$reservations = "SELECT reservations.reservationid, 
 									reservations.usertype, 
 									courts.courtname, 
@@ -179,13 +180,14 @@ class ReminderService{
 									AND reservations.enddate IS NULL
 									AND courts.siteid = ".$sites_array['siteid']."
 									AND reservations.guesttype = 0
-									AND reservations.eventid = 0
-									AND reservations.lastmodified > TIMESTAMPADD(HOUR,-2,NOW())";
+									AND reservations.eventid = 0";
 
 			$res_result = db_query($reservations);
 
 			while( $res_array = mysqli_fetch_array($res_result ) ){
 				
+			if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.checkFor24HoursAhead: sending reminder for reservationid ".$res_array['reservationid']." for ".$sites_array['sitename']);
+			
 				$this->sendReminder($res_array['usertype'],
 						 $res_array['reservationid'],
 						 $res_array['name'],
