@@ -74,6 +74,15 @@ function send_clubemail($subject, $to_emails, $content, $category ){
 */
 function sendses_clubmail($subject, $to_emails, $content, $category ){
 
+	$valid_to_emails = array();
+	foreach ($to_emails as $email => $recipient) {
+		$email = trim((string)$email);
+		if ($email !== '') {
+			$valid_to_emails[$email] = $recipient;
+		}
+	}
+	$to_emails = $valid_to_emails;
+
 	if (isDebugEnabled(1)) {
     	logMessage("applicationlib.sendses_clubmail: sending email with subject $subject with a size " . count($to_emails) );
     }
@@ -93,7 +102,8 @@ function sendses_clubmail($subject, $to_emails, $content, $category ){
 
 	$char_set = 'UTF-8';
 	$sender_email = 'Player Mailer <player.mailer@sportsynergy.net>';
-	$replyto_email = get_userfullname() . " <" . get_email() . ">";
+	$user_email = trim((string)get_email());
+	$replyto_email = $user_email === '' ? null : get_userfullname() . " <" . $user_email . ">";
 
 	foreach ($to_emails as $k=>$v){
 
@@ -105,12 +115,10 @@ function sendses_clubmail($subject, $to_emails, $content, $category ){
 		$template = str_replace("%dns%", $_SESSION["CFG"]["dns"], $template);
 		$template = str_replace("%app_root%", $_SESSION["CFG"]["wwwroot"], $template);
 		
-		try {
-			$result = $SesClient->sendEmail([
+		$email_request = [
 				'Destination' => [
 					'ToAddresses' => [$k],
 				],
-				'ReplyToAddresses' => [$replyto_email],
 				'Source' => $sender_email,
 				'Message' => [
 		
@@ -127,12 +135,20 @@ function sendses_clubmail($subject, $to_emails, $content, $category ){
 					],
 				],
 
-			]);
+			];
+		if ($replyto_email !== null) {
+			$email_request['ReplyToAddresses'] = [$replyto_email];
+		}
+
+		try {
+			$result = $SesClient->sendEmail($email_request);
 			
 			} catch (AwsException $e) {
 				// output error message if fails
-				echo $e->getMessage();
-				echo "\n";
+				if (isDebugEnabled(1)) logMessage("applicationlib.sendses_email: sending email to: $k with subject $subject and category $category and ".$v['name'] );
+				http_response_code(500);
+				echo json_encode( [ 'success' => false , 'message' => 'Can not send email for some reason' ]);
+				exit();
 			}
 
 	}
@@ -226,8 +242,10 @@ function sendses_email($subject, $to_emails, $content, $category){
 			
 			} catch (AwsException $e) {
 				// output error message if fails
-				echo $e->getMessage();
-				echo "\n";
+				logMessage("applicationlib.sendses_email: Caught exception: ". $e->getMessage() );
+				http_response_code(500);
+				echo json_encode( [ 'success' => false , 'message' => 'Can not send email for some reason' ]);
+				exit();
 			}
 
 	}
