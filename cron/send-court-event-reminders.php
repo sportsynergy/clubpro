@@ -18,7 +18,7 @@ class CourtEventReminderService{
                     FROM tblClubSites sites
                     INNER JOIN tblClubs clubs ON sites.clubid = clubs.clubid
                     WHERE sites.reminders IN ('5','6','7','8','9','10','24')
-                    AND sites.enable = TRUE;";
+                    AND sites.enable = 'y' ";
 
         $sites = db_query($query);
 

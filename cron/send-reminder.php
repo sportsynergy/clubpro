@@ -25,12 +25,11 @@ class ReminderService{
 	*/
 	public function checkTimedSchedule(){
 		
-		
-		
 		$query = "SELECT sites.siteid, sites.sitename, sites.clubid, clubs.clubname, clubs.timezone, sites.reminders
 						FROM tblClubSites sites
 						INNER JOIN tblClubs clubs ON sites.clubid =  clubs.clubid
-						WHERE sites.reminders IN ('5','6','7','8','9','10')";
+						WHERE sites.reminders IN ('5','6','7','8','9','10')
+						AND sites.enable = 'y'";
 	
 	  	$result = db_query($query);
 		while($sites_array = mysqli_fetch_array($result) ){
@@ -45,7 +44,7 @@ class ReminderService{
 						
 			if( $current_hour == $sites_array['reminders'] && $current_minute == "00"){
 
-				if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.checkTimedSchedule: ".$sites_array['sitename'] ." has a reminder set for ". $sites_array['reminders']. " Processing...");
+				if (isDebugEnabled(2)) logMessage("ReminderService.send-remindercheckTimedSchedule: ".$sites_array['sitename'] ." has a reminder set for ". $sites_array['reminders']. " Processing...");
 
 				//Get all of the reservations for the next 24 hours
 				$in24hours = $curtime + (60*60*24);
@@ -142,7 +141,9 @@ class ReminderService{
 	    $query = "SELECT sites.siteid, sites.sitename, sites.clubid, clubs.clubname, clubs.timezone
 					FROM tblClubSites sites
 					INNER JOIN tblClubs clubs ON sites.clubid =  clubs.clubid
-					WHERE reminders = '24'";
+					WHERE reminders = '24'
+					AND sites.enable = 'y'
+					";
 
 		$result = db_query($query);
 		while($sites_array = mysqli_fetch_array($result) ){
