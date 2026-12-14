@@ -107,8 +107,6 @@ function sendses_clubmail($subject, $to_emails, $content, $category ){
 
 	foreach ($to_emails as $k=>$v){
 
-		if (isDebugEnabled(1)) logMessage("applicationlib.ses_email: sending email to: $k with subject $subject and category $category" );
-    
 		$file_contents = file_get_contents($_SESSION["CFG"]["templatedir"]."/email/blank.email.html");
 		$template = str_replace("%sitecode%", get_sitecode(), $file_contents);
 		$template = str_replace("%content%", $content->line1, $template);
@@ -140,6 +138,8 @@ function sendses_clubmail($subject, $to_emails, $content, $category ){
 			$email_request['ReplyToAddresses'] = [$replyto_email];
 		}
 
+		if (isDebugEnabled(1)) logMessage("applicationlib.ses_email: sending email to: $k with subject $subject and category $category sending as user: ".get_userfullname()." <".get_email().">" );
+    
 		try {
 			$result = $SesClient->sendEmail($email_request);
 			
