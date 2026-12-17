@@ -96,7 +96,7 @@
               echo "</select>";
               ?>
       </select>
-      <div id="smsHelp" class="form-text">By selecting Yes, you agree to receive text messages from Sportsynergy about your court reservations, including confirmations, reminders, and cancellations. Message frequency varies based on your bookings. Msg & data rates may apply. Reply HELP for help or STOP to opt out. See our <a href="https://sportsynergy.net/privacy" target="_blank">privacy policy</a> for more information.</div>
+      <div id="smsHelp" class="form-text">By selecting Yes, you agree to receive text messages from Sportsynergy about your court reservations, including confirmations, reminders, and cancellations. Message frequency varies based on your bookings. Msg & data rates may apply. Reply HELP for help or STOP to opt out. See our <a href="https://sportsynergy.net/privacy" target="_blank">privacy policy</a> and our <a href="https://sportsynergy.net/terms" target="_blank">terms of service</a> for more information.</div>
     </div>
 
   <?  if ( isJumpLadderRankingScheme() ){  
