@@ -4,7 +4,8 @@
     "license": "gpl-3.0-or-later",
     "require": {
         "eluceo/ical": "^0.10.1",
-        "aws/aws-sdk-php": "^3.368.0"
+        "aws/aws-sdk-php": "^3.368.0",
+        "twilio/sdk": "^8.15"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"
