@@ -62,7 +62,7 @@ services:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - TWILIO_API_KEY=${TWILIO_API_KEY}
-      - TWILIO_SECRET_KEY=${TWILIO_SECRET_KEY}
+      - TWILIO_API_SECRET=${TWILIO_API_SECRET}
       - TWILIO_SID=${TWILIO_SID}
     expose:
       - "8000"
@@ -89,7 +89,7 @@ services:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - TWILIO_API_KEY=${TWILIO_API_KEY}
-      - TWILIO_SECRET_KEY=${TWILIO_SECRET_KEY}
+      - TWILIO_API_SECRET=${TWILIO_API_SECRET}
       - TWILIO_SID=${TWILIO_SID}
     command: ["supercronic", "-debug", "/var/www/html/clubpro/config/crontab"]
     logging:
