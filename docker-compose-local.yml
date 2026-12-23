@@ -56,6 +56,9 @@ services:
       - CLUBPRO_GA_TRACKING_ID=${CLUBPRO_GA_TRACKING_ID}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - TWILIO_API_KEY=${TWILIO_API_KEY}
+      - TWILIO_SECRET_KEY=${TWILIO_SECRET_KEY}
+      - TWILIO_SID=${TWILIO_SID}
 
   cron:
     container_name: clubpro-cron
@@ -73,6 +76,9 @@ services:
       - CLUBPRO_DB_NAME=${CLUBPRO_DB_NAME}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - TWILIO_API_KEY=${TWILIO_API_KEY}
+      - TWILIO_SECRET_KEY=${TWILIO_SECRET_KEY}
+      - TWILIO_SID=${TWILIO_SID}
     command: ["supercronic", "-debug", "/var/www/html/clubpro/config/crontab"]
     logging:
       driver: "json-file"
