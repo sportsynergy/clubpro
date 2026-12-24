@@ -15,7 +15,7 @@ $incomingPhone = isset($_POST["From"]) ? normalizePhone((string) $_POST["From"])
 
 if ($incomingBody === "HELP") {
     $response->message(
-        "Sportsynergy: For help, contact support@sportsynergy.net. Reply STOP to opt out of text messages."
+        "For help, contact support@sportsynergy.net 🛟. Reply STOP to opt out of text messages."
     );
 } elseif ($incomingBody === "SUBSCRIBE" || $incomingBody === "UNSUBSCRIBE" || $incomingBody === "STOP") {
     $subscribed = $incomingBody === "SUBSCRIBE";
@@ -24,12 +24,12 @@ if ($incomingBody === "HELP") {
     if ($updated) {
         $response->message(
             $subscribed
-                ? "Sportsynergy: You have been subscribed to SMS notifications. Reply HELP for help or STOP to opt out."
-                : "Sportsynergy: You have been unsubscribed from SMS notifications. Reply HELP for help."
+                ? "You have been subscribed to SMS notifications 😃. Reply HELP for help or STOP to opt out."
+                : "You have been unsubscribed from SMS notifications 😞. Reply HELP for help."
         );
     } else {
         $response->message(
-            "Sportsynergy: We could not find an account associated with this phone number."
+            "We could not find an account associated with this phone number 😔."
         );
     }
 } else {
