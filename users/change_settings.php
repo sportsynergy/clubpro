@@ -84,6 +84,18 @@ function validate_form(&$frm, &$errors) {
         $errors->lastname = true;
         $msg.= "You did not specify your last name";
     }
+
+    foreach ([
+        "homephone" => "Home phone",
+        "workphone" => "Work phone",
+        "cellphone" => "Mobile phone",
+    ] as $field => $label) {
+        $phone = isset($frm[$field]) ? $frm[$field] : "";
+        if (!is_phone_number_valid($phone)) {
+            $errors->{$field} = true;
+            $msg .= ($msg === "" ? "" : "<br>") . "Please enter a valid " . $label . " number";
+        }
+    }
     
     return $msg;
 }

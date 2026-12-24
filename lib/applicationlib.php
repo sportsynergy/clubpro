@@ -4324,6 +4324,24 @@ function is_email_valid($emailaddress) {
 
 }
 
+function is_phone_number_valid($phoneNumber) {
+    $phoneNumber = trim((string) $phoneNumber);
+    if ($phoneNumber === "") {
+        return true;
+    }
+
+    if (!preg_match('/^\+?[0-9\s().-]+$/', $phoneNumber)) {
+        return false;
+    }
+
+    $digits = preg_replace('/\D/', '', $phoneNumber);
+    if (strlen($digits) === 11 && substr($digits, 0, 1) === "1") {
+        $digits = substr($digits, 1);
+    }
+
+    return strlen($digits) === 10;
+}
+
 /************************************************************************************************************************/
 /*
  This function returns a list of players for admin searches

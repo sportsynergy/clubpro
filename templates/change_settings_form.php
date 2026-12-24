@@ -7,12 +7,12 @@
     
    <div class="mb-3">
     <label for="username" class="form-label">Username:</label>
-    <input class="form-control" id="username" type="text" aria-label="Username" value="<? pv($frm["username"]) ?>" disabled>
+    <input class="form-control" id="username" name="username" type="text" aria-label="Username" value="<? pv($frm["username"]) ?>" disabled>
   </div>
 
   <div class="mb-3">
     <label for="sportsynergyid" class="form-label">Sportsynergy Id:</label>
-    <input class="form-control" id="sportsynergyid" type="text" aria-label="Username" value="<? pv($frm["userid"]) ?>" disabled>
+    <input class="form-control" id="sportsynergyid" name="sportsynergyid" type="text" aria-label="Username" value="<? pv($frm["userid"]) ?>" disabled>
   </div>
 
   <div class="mb-3">
@@ -23,7 +23,7 @@
 
   <div class="mb-3">
     <label for="lastname" class="form-label">Last Name:</label>
-    <input class="form-control" id="lastname" type="text" name="lastname" aria-label="Lastname" value="<? pv($frm["lastname"]) ?>">
+    <input class="form-control" id="lastname" name="lastname" type="text" aria-label="Lastname" value="<? pv($frm["lastname"]) ?>">
     <? is_object($errors) ? err($errors->lastname) : ""?>
   </div>
   
@@ -36,20 +36,20 @@
 
   <div class="mb-3">
     <label for="homephone" class="form-label">Home Phone:</label>
-    <input class="form-control" id="homephone" type="text" aria-label="Home Phone" value="<? pv($frm["homephone"]) ?>">
+    <input class="form-control" name="homephone" id="homephone" type="text" aria-label="Home Phone" value="<? pv($frm["homephone"]) ?>">
     <? is_object($errors) ? err($errors->homephone) : ""?>
   </div>
   
   <div class="mb-3">
     <label for="workphone" class="form-label">Work Phone:</label>
-    <input class="form-control" id="workphone" type="text"  aria-label="Work Phone" value="<? pv($frm["workphone"]) ?>">
+    <input class="form-control" name="workphone" id="workphone" type="text"  aria-label="Work Phone" value="<? pv($frm["workphone"]) ?>">
     <? is_object($errors) ? err($errors->workphone) : ""?>
   </div>
           
    <div class="mb-3">
     <label for="mobilephone" class="form-label">Mobile Phone:</label>
-    <input class="form-control" id="mobilephone" type="text"  aria-label="Mobile Phone" value="<? pv($frm["mobilephone"]) ?>">
-    <? is_object($errors) ? err($errors->mobilephone) : ""?>
+    <input class="form-control" name="cellphone" id="mobilephone" type="text"  aria-label="Mobile Phone" value="<? pv($frm["cellphone"]) ?>">
+    <? is_object($errors) ? err($errors->cellphone) : ""?>
   </div>  
   
   
