@@ -2,6 +2,7 @@
 
 include ("../application.php");
 require '../vendor/autoload.php';
+require_once '../lib/smslib.php';
 
 date_default_timezone_set('GMT');
 
@@ -14,7 +15,7 @@ class CourtEventReminderService{
         
         if (isDebugEnabled(2)) logMessage("CourtEventReminderService.sendReminders: Starting up.");
         
-        $query = "SELECT sites.siteid, sites.sitename, sites.reminders, clubs.clubname, clubs.timezone
+        $query = "SELECT sites.siteid, sites.sitename, sites.reminders, sites.clubid, clubs.clubname, clubs.timezone
                     FROM tblClubSites sites
                     INNER JOIN tblClubs clubs ON sites.clubid = clubs.clubid
                     WHERE sites.reminders IN ('5','6','7','8','9','10','24')
@@ -85,12 +86,15 @@ class CourtEventReminderService{
 
     private function sendSiteReminders($site, $startTime, $endTime){
         $query = "SELECT reservations.time, courts.courtname, events.eventname,
-                         users.firstname, users.email
+                         users.firstname, users.email, users.cellphone, clubuser.recsms
                     FROM tblReservations reservations
                     INNER JOIN tblCourts courts ON courts.courtid = reservations.courtid
                     INNER JOIN tblEvents events ON events.eventid = reservations.eventid
                     INNER JOIN tblCourtEventParticipants participants ON participants.reservationid = reservations.reservationid
                     INNER JOIN tblUsers users ON users.userid = participants.userid
+                    LEFT JOIN tblClubUser clubuser ON clubuser.userid = users.userid
+                      AND clubuser.clubid = {$site['clubid']}
+                      AND clubuser.enddate IS NULL
                     WHERE reservations.time >= $startTime
                       AND reservations.time < $endTime
                       AND reservations.enddate IS NULL
@@ -101,6 +105,13 @@ class CourtEventReminderService{
         $events = db_query($query);
 
         while($event = mysqli_fetch_array($events)){
+            if ($event['recsms'] === 'y') {
+                $smsBody = "{$site['clubname']}: Reminder: you're signed up for {$event['eventname']} at " .
+                    "{$event['courtname']} on " . gmdate("D M j g:i A", $event['time']) .
+                    ". Reply STOP to opt out.";
+                send_sms_reminder($event['cellphone'], $smsBody);
+            }
+
             if (empty($event['email'])) {
                 if (isDebugEnabled(2)) {
                     logMessage("CourtEventReminderService.sendReminders: missing email for {$event['firstname']}");

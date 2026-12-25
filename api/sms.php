@@ -10,19 +10,9 @@ use Twilio\Rest\Client;
 // Provision API Keys at twilio.com/console/runtime/api-keys
 // and set the environment variables. See http://twil.io/secure
 // For local testing, you can use your Account SID and Auth token
-$apiKey = getenv('TWILIO_API_KEY');
-$apiSecret = getenv('TWILIO_SECRET_KEY');
-$sid = getenv('TWILIO_SID');
+include ("../application.php");
+require_once "../lib/smslib.php";
 
-$twilio = new Client($apiKey, $apiSecret, $sid);
+send_sms_reminder("970-286-7834", "This is the ship that made the Kessel Run in fourteen parsecs?");
 
-$message = $twilio->messages->create(
-    "+19702867834", // To
-    [
-        "body" =>
-            "This is the ship that made the Kessel Run in fourteen parsecs?",
-        "from" => "+19705172556",
-    ],
-);
 
-print $message->body;

@@ -96,6 +96,11 @@ function validate_form(&$frm, &$errors) {
             $msg .= ($msg === "" ? "" : "<br>") . "Please enter a valid " . $label . " number";
         }
     }
+
+    if (isset($frm["recsms"]) && $frm["recsms"] === "y" && empty(trim($frm["cellphone"] ?? ""))) {
+        $errors->cellphone = true;
+        $msg .= ($msg === "" ? "" : "<br>") . "Please enter a mobile phone number to receive SMS notifications";
+    }
     
     return $msg;
 }

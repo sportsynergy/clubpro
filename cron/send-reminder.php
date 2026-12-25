@@ -6,6 +6,7 @@ This script runs every minute to send out the reservation reminders
 
 include ("../application.php");
 require '../vendor/autoload.php';
+require_once '../lib/smslib.php';
 
 date_default_timezone_set('GMT');
 
@@ -75,7 +76,8 @@ class ReminderService{
 									$res_array['name'],
 									$res_array['courtname'],
 									$res_array['time'],
-									$sites_array['clubname']);
+									$sites_array['clubname'],
+									$sites_array['clubid']);
 					}
 
 
@@ -194,7 +196,8 @@ class ReminderService{
 						 $res_array['name'],
 						 $res_array['courtname'],
 						 $res_array['time'],
-						 $sites_array['clubname']);
+						 $sites_array['clubname'],
+						 $sites_array['clubid']);
 			}
 
 			//Send reminders for Events	 
@@ -249,7 +252,7 @@ class ReminderService{
 * Sends reminders for doubles and singles
 *
 */
-private function sendReminder($usertype, $reservationid, $matchtype, $courtname, $time, $clubname){
+private function sendReminder($usertype, $reservationid, $matchtype, $courtname, $time, $clubname, $clubid){
 	
 		// For singles reservations
 		if( $usertype == 0 ){
@@ -258,7 +261,8 @@ private function sendReminder($usertype, $reservationid, $matchtype, $courtname,
 								$matchtype, 
 								$courtname, 
 								$time, 
-								$clubname);
+								$clubname,
+								$clubid);
 
 		} 
 		// Send email for the doubles
@@ -268,7 +272,8 @@ private function sendReminder($usertype, $reservationid, $matchtype, $courtname,
 								$matchtype, 
 								$courtname, 
 								$time, 
-								$clubname);			
+								$clubname,
+								$clubid);
 
 		}
 		
@@ -280,14 +285,17 @@ private function sendReminder($usertype, $reservationid, $matchtype, $courtname,
 * This is just for sending out doubles reminders
 *
 */
-private function sendDoublesReminder($reservationid, $matchtype, $courtname, $time, $clubname){
+private function sendDoublesReminder($reservationid, $matchtype, $courtname, $time, $clubname, $clubid){
 	
 	if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.sendDoublesReminder: sending out a doubles reminder for $clubname");
 	
-	$doubles_query = "SELECT users.firstname, users.lastname, users.email 
+	$doubles_query = "SELECT users.firstname, users.lastname, users.email, users.cellphone, clubuser.recsms
 							FROM tblkpUserReservations details
 							INNER JOIN tblkpTeams teams ON details.userid = teams.teamid
 							INNER JOIN tblUsers users ON teams.userid = users.userid
+							LEFT JOIN tblClubUser clubuser ON users.userid = clubuser.userid
+								AND clubuser.clubid = $clubid
+								AND clubuser.enddate IS NULL
 							WHERE reservationid = $reservationid
 							AND details.userid != 0
 							AND details.usertype = 1";
@@ -303,6 +311,8 @@ private function sendDoublesReminder($reservationid, $matchtype, $courtname, $ti
 	$player_two = mysqli_fetch_array($doubles_result);
 	$player_three = mysqli_fetch_array($doubles_result);
 	$player_four = mysqli_fetch_array($doubles_result);
+
+	if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.sendDoublesReminder: sending out a doubles reminder for $clubname for $player_one[firstname] $player_one[lastname], $player_two[firstname] $player_two[lastname], $player_three[firstname] $player_three[lastname], and $player_four[firstname] $player_four[lastname] at $time on $courtname for $matchtype");
 		
 	// partner, matchtype, otherguy1, otherguy2, courtname, time
 	$var = new clubpro_obj;
@@ -377,6 +387,13 @@ private function sendDoublesReminder($reservationid, $matchtype, $courtname, $ti
       );
 
 	  send_email($subject, $to_emails, $content, "Doubles Reminders");
+
+	foreach ([$player_one, $player_two, $player_three, $player_four] as $player) {
+		if ($player['recsms'] === 'y') {
+			$smsBody = $content->line1  . " Reply STOP to opt out.";
+			send_sms_reminder($player['cellphone'], $smsBody);
+		}
+	}
 }
 
 
@@ -385,13 +402,15 @@ private function sendDoublesReminder($reservationid, $matchtype, $courtname, $ti
 * This is just for sending out singles reminders
 *
 */
-private function sendSinglesReminder($reservationid, $matchtype, $courtname, $time, $clubname){
+private function sendSinglesReminder($reservationid, $matchtype, $courtname, $time, $clubname, $clubid){
 	
-	if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.sendSinglesReminder: sending out a singles reminder for $clubname");
-			
-	$singles_query = "SELECT users.firstname, users.lastname, users.email 
+		
+	$singles_query = "SELECT users.firstname, users.lastname, users.email, users.cellphone, clubuser.recsms
 						FROM tblkpUserReservations details
 						INNER JOIN tblUsers users ON details.userid = users.userid
+						LEFT JOIN tblClubUser clubuser ON users.userid = clubuser.userid
+							AND clubuser.clubid = $clubid
+							AND clubuser.enddate IS NULL
 						WHERE reservationid = $reservationid
 						AND details.userid != 0";
 						
@@ -401,9 +420,12 @@ private function sendSinglesReminder($reservationid, $matchtype, $courtname, $ti
 		if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.sendSinglesReminder: $reservationid is not a full singles reservations, skipping");
 		return;
 	}
-	
+
 	$player_one = mysqli_fetch_array($singles_result);
 	$player_two = mysqli_fetch_array($singles_result);
+
+	if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.sendSinglesReminder: sending out a singles reminder for $clubname for $player_one[firstname] $player_one[lastname] and $player_two[firstname] $player_two[lastname] at $time on $courtname for $matchtype");
+	
 	
 	// matchtype, courtname, time, otherguy
 	$var = new clubpro_obj;
@@ -443,6 +465,13 @@ private function sendSinglesReminder($reservationid, $matchtype, $courtname, $ti
     );
 		
 	send_email($subject, $to_emails, $content, "Singles Reminders");
+
+	foreach ([$player_one, $player_two] as $player) {
+		if ($player['recsms'] === 'y') {
+			$smsbody = $content->line1  . " Reply STOP to opt out.";
+			send_sms_reminder($player['cellphone'], $smsBody);
+		}
+	}
 }
 
 /*
@@ -454,13 +483,14 @@ private function sendEventReminder($reservationid, $eventname, $courtname, $time
 
 	if (isDebugEnabled(2)) logMessage("ReminderService.send-reminder.sendEventReminder: sending out an event reminder for $clubname");
 	
-	$emailidquery = "SELECT  users.firstname, users.lastname, users.email
+	$emailidquery = "SELECT users.firstname, users.lastname, users.email, users.cellphone,
+							clubuser.recemail, clubuser.recsms
 					   FROM tblUsers users
 						INNER JOIN tblUserRankings rankings ON rankings.userid = users.userid
 						INNER JOIN tblClubUser clubuser ON users.userid = clubuser.userid
 					   WHERE users.userid = rankings.userid
 					   AND users.userid = clubuser.userid
-					   AND clubuser.recemail='y'
+					   AND (clubuser.recemail='y' OR clubuser.recsms='y')
 					   AND clubuser.clubid = $clubid
 					   AND rankings.courttypeid=$courttypeid
 					   AND rankings.usertype = 0
@@ -472,9 +502,10 @@ private function sendEventReminder($reservationid, $eventname, $courtname, $time
 	 $to_emails = array();
 	 while ($emailidarray = mysqli_fetch_array($event_result)) {
 
-	 	if( !empty($emailidarray['firstname']) 
-	 		&& !empty($emailidarray['lastname']) 
-	 		&& !empty($emailidarray['email'])){
+		if (!empty($emailidarray['firstname'])
+			&& !empty($emailidarray['lastname'])
+			&& !empty($emailidarray['email'])
+			&& $emailidarray['recemail'] === 'y') {
 
 				$to_email = $emailidarray['email'];
 	            $to_emails[$to_email] = array(

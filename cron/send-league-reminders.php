@@ -6,6 +6,7 @@ This script runs every minute to send out the reservation reminders
 
 include ("../application.php");
 require '../vendor/autoload.php';
+require_once '../lib/smslib.php';
 
 date_default_timezone_set('GMT');
 
@@ -22,12 +23,14 @@ class LeagueReminderService{
                     tU1.userid,
                     tU1.cellphone AS phone1,
                     tC1.recleaguematchnotifications AS rec1,
+                    tC1.recsms AS sms1,
                     tU2.firstname AS firstname2,
                     tU2.lastname AS lastname2,
                     tU2.email AS email2,
                     tU2.userid,
                     tU2.cellphone AS phone2,
                     tC2.recleaguematchnotifications AS rec2,
+                    tC2.recsms AS sms2,
                     tBL.boxname,
                     tCL.clubname,
                     tCS.sitecode,
@@ -36,11 +39,15 @@ class LeagueReminderService{
                 FROM tblBoxLeagueSchedule
                 INNER JOIN tblBoxLeagues tBL on tblBoxLeagueSchedule.boxid = tBL.boxid
                 INNER JOIN tblUsers tU1 on tblBoxLeagueSchedule.userid1 = tU1.userid
-                INNER JOIN tblClubUser tC1 on tU1.userid = tC1.userid
                 INNER JOIN tblUsers tU2 on tblBoxLeagueSchedule.userid2 = tU2.userid
-                INNER JOIN tblClubUser tC2 on tU2.userid = tC2.userid
                 INNER JOIN tblClubSites tCS on tBL.siteid = tCS.siteid
-                INNER JOIN tblClubs tCL on tCS.clubid = tCL.clubid";
+                INNER JOIN tblClubs tCL on tCS.clubid = tCL.clubid
+                INNER JOIN tblClubUser tC1 on tU1.userid = tC1.userid
+                    AND tC1.clubid = tCS.clubid
+                    AND tC1.enddate IS NULL
+                INNER JOIN tblClubUser tC2 on tU2.userid = tC2.userid
+                    AND tC2.clubid = tCS.clubid
+                    AND tC2.enddate IS NULL";
 	
 	  	$result = db_query($query);
         if (isDebugEnabled(2)) logMessage("LeagueReminderService.sendReminders: Found ". mysqli_num_rows($result) ." auto-scheduled league matches");
@@ -62,6 +69,13 @@ class LeagueReminderService{
                     if (isDebugEnabled(2)) logMessage("LeagueReminderService.sendReminders:". $player_array['firstname1']. " ".$player_array['lastname1']." is not set up to receive these reminders.");
                 }
 
+                if ($player_array['sms1'] === 'y' && !$player_array['scored']) {
+                    $smsBody = $player_array['clubname'] . ": League match reminder: you are scheduled to play " .
+                        $player_array['firstname2'] . " " . $player_array['lastname2'] .
+                        " in " . $player_array['boxname'] . ". Reply STOP to opt out.";
+                    send_sms_reminder($player_array['phone1'], $smsBody);
+                }
+
                 if( $player_array['rec2']=='y' && $player_array['scored']==FALSE){
 
                     $otherguy = $player_array['firstname1']. " ". $player_array['lastname1'];
@@ -71,6 +85,13 @@ class LeagueReminderService{
                     
                 } else {
                     if (isDebugEnabled(2)) logMessage("LeagueReminderService.sendReminders:". $player_array['firstname2']. " ".$player_array['lastname2']." is not set up to receive these reminders.");
+                }
+
+                if ($player_array['sms2'] === 'y' && !$player_array['scored']) {
+                    $smsBody = $player_array['clubname'] . ": League match reminder: you are scheduled to play " .
+                        $player_array['firstname1'] . " " . $player_array['lastname1'] .
+                        " in " . $player_array['boxname'] . ". Reply STOP to opt out.";
+                    send_sms_reminder($player_array['phone2'], $smsBody);
                 }
                 				
 			}
