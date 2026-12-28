@@ -35,7 +35,8 @@
         <div id="ft">
         <div style="text-align: center;"> 
             
-            <span>
+            <span class="clubmessage">
+                
             <?php if( ! empty($_SESSION["footermessage"]) ){ ?>
             <?php echo $_SESSION["footermessage"]; ?>
             <?php } ?>
@@ -70,19 +71,19 @@
 <?php
 
 // set sidebar width based on whether recent activity is being shown or not
-if( mysqli_num_rows($clubEventsResult) > 0 ){
+if( isset($clubEventsResult) && mysqli_num_rows($clubEventsResult) > 0 ){
   if (isDebugEnabled(1)) logMessage("footer.php: there are club events to show, setting sidebar width to 2 columns");
    ?>
   element.classList.remove("col-1");
   element.classList.add("col-2");
   <?php
-} elseif (mysqli_num_rows($clubNewsResult) > 0) {
+} elseif (isset($clubNewsResult) && mysqli_num_rows($clubNewsResult) > 0) {
   if (isDebugEnabled(1)) logMessage("footer.php: there are club news to show, setting sidebar width to 2 columns");
   ?>
   element.classList.remove("col-1");
   element.classList.add("col-2");
   <?php
-} elseif (isDisplayRecentActivity()) {
+} elseif (isset($recentActivityResult) && mysqli_num_rows($recentActivityResult) > 0) {
   if (isDebugEnabled(1)) logMessage("footer.php: recent activity is enabled, setting sidebar width to 2 columns");
   ?>
   element.classList.remove("col-1");
