@@ -2144,212 +2144,129 @@ function cancel_singles($resid) {
  * @param unknown_type $isNewReservation
  */
 function confirm_doubles($resid, $isNewReservation) {
-    
-    if (isDebugEnabled(1)) logMessage("applicationlib.confirm_doubles: confirming reservation $resid isNewReservation $isNewReservation");
+    $reservationId = (int)$resid;
+    $clubId = (int)get_clubid();
+    $clubName = get_clubname();
+
+    if (isDebugEnabled(1)) {
+        logMessage("applicationlib.confirm_doubles: confirming reservation $reservationId isNewReservation $isNewReservation");
+    }
+
+    $reservationQuery = "SELECT courts.courtname, matchtype.name AS matchtype, reservations.time
+        FROM tblReservations reservations
+        INNER JOIN tblCourts courts ON courts.courtid = reservations.courtid
+        INNER JOIN tblMatchType matchtype ON matchtype.id = reservations.matchtype
+        WHERE reservations.reservationid = $reservationId";
+    $reservationResult = db_query($reservationQuery);
+    $reservation = mysqli_fetch_object($reservationResult);
+
+    if (!$reservation) {
+        logMessage("applicationlib.confirm_doubles: reservation $reservationId was not found; no confirmation was sent.");
+        return;
+    }
 
     $var = new clubpro_obj;
-    $template = get_sitecode();
-    $from_email = "Sportsynergy <player.mailer@sportsynergy.net>";
-
-    //Obtain the court and matchtype information
-    $timeQuery = "SELECT courts.courtname, matchtype.name, reservations.time
-				FROM tblMatchType matchtype, tblCourts courts, tblReservations reservations 
-				WHERE reservations.reservationid=$resid
-				AND reservations.courtid = courts.courtid
-				AND matchtype.id = reservations.matchtype";
-    $timeResult = db_query($timeQuery);
-    $timeObject = mysqli_fetch_object($timeResult);
-    $var->courtname = $timeObject->courtname;
-    $var->matchtype = $timeObject->name;
-    $var->time = gmdate("l F j g:i a", $timeObject->time);
-
-    //Obtain player information
-    $playerQuery = "SELECT DISTINCTROW users.firstname, users.lastname, users.email
-	            FROM tblReservations reservations, tblUsers users, tblkpTeams teamdetails, tblkpUserReservations reservationdetails
-				WHERE reservationdetails.reservationid = reservations.reservationid
-	 			AND teamdetails.teamid = reservationdetails.userid
-	            AND users.userid = teamdetails.userid
-	            AND reservationdetails.reservationid=$resid
-				AND reservationdetails.usertype = 1";
-    $playerResult = db_query($playerQuery);
-    $playerObject = mysqli_fetch_object($playerResult);
-    $numofrows = mysqli_num_rows($playerResult);
+    $var->courtname = $reservation->courtname;
+    $var->matchtype = $reservation->matchtype;
+    $var->time = gmdate("l F j g:i a", $reservation->time);
     $var->dns = $_SESSION["CFG"]["dns"];
     $var->wwwroot = $_SESSION["CFG"]["wwwroot"];
     $var->support = $_SESSION["CFG"]["support"];
-
-    //Get the first player of team 1
-    $var->firstname1 = $playerObject->firstname;
-    $var->lastname1 = $playerObject->lastname;
-    $var->fullname1 = $playerObject->firstname . " " . $playerObject->lastname;
-
-    //Get the second player of team 1
-    $playerObject = mysqli_fetch_object($playerResult);
-    $var->firstname2 = $playerObject->firstname;
-    $var->lastname2 = $playerObject->lastname;
-    $var->fullname2 = $playerObject->firstname . " " . $playerObject->lastname;
-
-    //Get the first player of team 2
-    $playerObject = mysqli_fetch_object($playerResult);
-    $var->firstname3 = $playerObject->firstname;
-    $var->lastname3 = $playerObject->lastname;
-    $var->fullname3 = $playerObject->firstname . " " . $playerObject->lastname;
-
-    //Get the second player of team 2
-    $playerObject = mysqli_fetch_object($playerResult);
-    $var->firstname4 = $playerObject->firstname;
-    $var->lastname4 = $playerObject->lastname;
-    $var->fullname4 = $playerObject->firstname . " " . $playerObject->lastname;
-    $clubfullname = get_clubname();
-    $var->clubfullname = $clubfullname;
+    $var->clubfullname = $clubName;
     $var->clubadminemail = "player.mailer@sportsynergy.net";
 
-    // Set the Subject
-    
-    if ($isNewReservation) {
-        $subject = "Court Reservation Notice - ".get_clubname() ;
-    } else {
-        $subject = "Updated Court Reservation Notice - ".get_clubname();
+    $teamPlayerQuery = "SELECT DISTINCT u.userid, u.firstname, u.lastname, u.email, cu.recemail
+        FROM tblkpUserReservations rd
+        INNER JOIN tblkpTeams teams ON teams.teamid = rd.userid
+        INNER JOIN tblUsers u ON u.userid = teams.userid
+        LEFT JOIN tblClubUser cu ON cu.userid = u.userid
+            AND cu.clubid = $clubId
+            AND cu.enddate IS NULL
+			AND cu.recemail = 'y'
+        WHERE rd.reservationid = $reservationId
+            AND rd.usertype = 1
+        ORDER BY u.userid";
+
+    $teamPlayerResult = db_query($teamPlayerQuery);
+    $teamPlayers = [];
+    while ($player = mysqli_fetch_object($teamPlayerResult)) {
+        $teamPlayers[] = $player;
     }
 
-    //Check to see if there is a single wanting to play
-    $extraPlayerQuery = "SELECT reservationdetails.userid, users.firstname, users.lastname, users.email
-		                        FROM tblReservations reservations, tblkpUserReservations reservationdetails, tblUsers users
-		                        WHERE reservations.reservationid = reservationdetails.reservationid
-							    AND reservationdetails.userid = users.userid
-		                        AND reservationdetails.reservationid=$resid
-		                        AND reservationdetails.usertype=0";
+    foreach (array_slice($teamPlayers, 0, 4) as $index => $player) {
+        $number = $index + 1;
+        $var->{"firstname$number"} = $player->firstname;
+        $var->{"lastname$number"} = $player->lastname;
+        $var->{"fullname$number"} = $player->firstname . " " . $player->lastname;
+    }
+
+    $extraPlayerQuery = "SELECT u.userid, u.firstname, u.lastname, u.email, cu.recemail
+        FROM tblkpUserReservations rd
+        INNER JOIN tblUsers u ON u.userid = rd.userid
+        LEFT JOIN tblClubUser cu ON cu.userid = u.userid
+            AND cu.clubid = $clubId
+            AND cu.enddate IS NULL
+			AND cu.recemail = 'y'
+        WHERE rd.reservationid = $reservationId
+            AND rd.usertype = 0
+        ORDER BY rd.userid";
     $extraPlayerResult = db_query($extraPlayerQuery);
-    $extraPlayerobj = mysqli_fetch_object($extraPlayerResult);
-
-    //Prepare and send emails to single player where there is just one player in the whole reservation
-    
-    if (mysqli_num_rows($extraPlayerResult) == 1 && mysqli_num_rows($playerResult) == 0) {
-        
-		if (isDebugEnabled(1)) logMessage("applicationlib.confirm_doubles: send emails to single player where there is only one");
-		
-		$var->partner = $extraPlayerobj->firstname . " " . $extraPlayerobj->lastname;
-        $emailbody = read_template($_SESSION["CFG"]["templatedir"] . "/email/confirm_doubles_looking_for_three.php", $var);
-        
-        if (isDebugEnabled(1)) logMessage($emailbody);
-
-        // Provide Content
-        $content = new clubpro_obj;
-        $content->line1 = $emailbody;
-        $content->clubname = get_clubname();
-        $to_email = "$extraPlayerobj->email";
-        $to_emails = array(
-            $to_email => array(
-                'name' => $extraPlayerobj->firstname
-            )
-        );
-
-        //Send the email
-        send_email($subject, $to_emails,  $content, "Confirm Doubles");
+    $extraPlayers = [];
+    while ($player = mysqli_fetch_object($extraPlayerResult)) {
+        $extraPlayers[] = $player;
     }
 
-    //Prepare and send emails to single players where there is more than one person looking for a partner
-    elseif (mysqli_num_rows($extraPlayerResult) == 2) {
-        
-		if (isDebugEnabled(1)) logMessage("applicationlib.confirm_doubles: send out emails to single players where more than one is looking");
-		
-		$var->fullname1 = getFullNameForUserId($extraPlayerobj->userid);
-
-        //Get the next player
-        $extraPlayerobj = mysqli_fetch_object($extraPlayerResult);
-        $var->fullname2 = getFullNameForUserId($extraPlayerobj->userid);
-        $emailbody = read_template($_SESSION["CFG"]["templatedir"] . "/email/confirm_doubles_for_players_looking.php", $var);
-
-        //Reset Counter
-        
-        if (mysqli_num_rows($extraPlayerResult) > 0) mysqli_data_seek($extraPlayerResult, 0);
-        $to_emails = array();
-        
-        if (isDebugEnabled(1)) logMessage($emailbody);
-        $to_email = "$extraPlayerobj->email";
-        $to_emails[$to_email] = array(
-            'name' => $extraPlayerobj->firstname
-        );
-
-        //Get next player
-        $extraPlayerobj = mysqli_fetch_object($extraPlayerResult);
-        $to_email = "$extraPlayerobj->email";
-        $to_emails[$to_email] = array(
-            'name' => $extraPlayerobj->firstname
-        );
-
-        // Provide Content
-        $content = new clubpro_obj;
-        $content->line1 = $emailbody;
-        $content->clubname = get_clubname();
-
-        //Send the email
-        send_email($subject, $to_emails, $content, "Confirm Doubles");
+    if (count($extraPlayers) === 1 && count($teamPlayers) === 0) {
+        $templateName = "confirm_doubles_looking_for_three.php";
+        $var->partner = $extraPlayers[0]->firstname . " " . $extraPlayers[0]->lastname;
+        $recipients = $extraPlayers;
+    } elseif (count($extraPlayers) === 2) {
+        $templateName = "confirm_doubles_for_players_looking.php";
+        $var->fullname1 = $extraPlayers[0]->firstname . " " . $extraPlayers[0]->lastname;
+        $var->fullname2 = $extraPlayers[1]->firstname . " " . $extraPlayers[1]->lastname;
+        $recipients = $extraPlayers;
+    } elseif (count($extraPlayers) === 1) {
+        $templateName = "confirm_double_for_player_looking.php";
+        $var->partner = $extraPlayers[0]->firstname . " " . $extraPlayers[0]->lastname;
+        $recipients = $extraPlayers;
+    } elseif (count($teamPlayers) === 2) {
+        $templateName = "confirm_doubles_for_team_looking.php";
+        $recipients = $teamPlayers;
+    } elseif (count($teamPlayers) >= 4) {
+        $templateName = "confirm_doubles.php";
+        $recipients = $teamPlayers;
+    } else {
+        logMessage("applicationlib.confirm_doubles: reservation $reservationId has an unsupported doubles participant count; no confirmation was sent.");
+        return;
     }
 
-    //Prepare and send emails to single player where there is only one person needing a partner
-    elseif (mysqli_num_rows($extraPlayerResult) == 1) {
-       
-		if (isDebugEnabled(1)) logMessage("applicationlib.confirm_doubles: send out emails where there is only one person needing a partner");
-		
- 		$var->partner = $extraPlayerobj->firstname . " " . $extraPlayerobj->lastname;
-        $emailbody = read_template($_SESSION["CFG"]["templatedir"] . "/email/confirm_double_for_player_looking.php", $var);
-        
-        if (isDebugEnabled(1)) logMessage($emailbody);
-        $to_emails = array();
-        $to_email = "$extraPlayerobj->email";
-        $to_emails = array(
-            $to_email => array(
-                'name' => $extraPlayerobj->firstname
-            )
-        );
-
-        // Provide Content
-        $content = new clubpro_obj;
-        $content->line1 = $emailbody;
-        $content->clubname = get_clubname();
-
-        //Send the email
-        send_email($subject, $to_emails, $content, "Confirm Doubles");
-    }
-
-    //Now Send emails out to players that acutally are in a team
-    else {
-
-        // when only two rows returned this is a team looking for another team.
-        
-        if ($numofrows == 2) {
-            $emailbody = read_template($_SESSION["CFG"]["templatedir"] . "/email/confirm_doubles_for_team_looking.php", $var);
+    $toEmails = [];
+    foreach ($recipients as $player) {
+        if ($player->recemail === "y" && !empty($player->email)) {
+            $toEmails[$player->email] = [
+                "name" => $player->firstname,
+            ];
         }
+    }
 
-        //Send out emails to four players, the variables were set earlier in this function
-        else {
-            $emailbody = read_template($_SESSION["CFG"]["templatedir"] . "/email/confirm_doubles.php", $var);
+    if (empty($toEmails)) {
+        if (isDebugEnabled(1)) {
+            logMessage("applicationlib.confirm_doubles: no eligible email recipients for reservation $reservationId.");
         }
-    
+        return;
+    }
 
-    	//Send out emails to the teams
-    	//Reset the result pointer to the begining
+    $emailBody = read_template($_SESSION["CFG"]["templatedir"] . "/email/$templateName", $var);
+    if (isDebugEnabled(1)) {
+        logMessage("applicationlib.confirm_doubles: sending $templateName for reservation $reservationId.");
+    }
 
-    
-    	if (mysqli_num_rows($playerResult) > 0) mysqli_data_seek($playerResult, 0);
-    	$to_emails = array();
-    	while ($playerObject = mysqli_fetch_object($playerResult)) {
-        
-        	if (isDebugEnabled(1)) logMessage($emailbody);
-        	$to_email = "$playerObject->email";
-        	$to_emails[$to_email] = array(
-            	'name' => $playerObject->firstname
-        		);
-    	}
-    	$content = new clubpro_obj;
-    	$content->line1 = $emailbody;
-    	$content->clubname = get_clubname();
+    $content = new clubpro_obj;
+    $content->line1 = $emailBody;
+    $content->clubname = $clubName;
+    $subject = ($isNewReservation ? "Court Reservation Notice - " : "Updated Court Reservation Notice - ") . $clubName;
 
-    	//Send the email
-    	send_email($subject, $to_emails, $content, "Confirm Doubles");
-
-	}
+    send_email($subject, $toEmails, $content, "Confirm Doubles");
 }
 /**
  *
@@ -2357,19 +2274,36 @@ function confirm_doubles($resid, $isNewReservation) {
  * @param unknown_type $resid
  */
 function cancel_doubles($resid) {
-    $rquery = "SELECT courts.courtname, reservations.time, users.firstname, users.lastname, users.email, courts.courtid, reservations.matchtype, matchtype.name
-	            FROM tblCourts courts, tblReservations reservations, tblUsers users, tblkpUserReservations reservationdetails, tblUserRankings rankings, tblkpTeams teamdetails, tblMatchType matchtype, tblClubUser clubuser
-				WHERE reservations.reservationid = reservationdetails.reservationid
-	            AND teamdetails.teamid = reservationdetails.userid
-	            AND users.userid = teamdetails.userid
-	            AND rankings.userid = reservationdetails.userid
-	            AND courts.courtid = reservations.courtid
-			    AND reservations.matchtype = matchtype.id
-	            AND reservations.reservationid=$resid
-				AND users.userid = clubuser.userid
-	            AND clubuser.clubid=" . get_clubid() . "
-	            AND reservationdetails.usertype=1
-	            AND rankings.usertype=1";
+    $rquery = "SELECT c.courtname,
+						r.time,
+						u.firstname,
+						u.lastname,
+						u.email,
+						c.courtid,
+						r.matchtype,
+						mt.name
+					FROM tblkpUserReservations AS rd
+							JOIN tblReservations AS r
+								ON r.reservationid = rd.reservationid
+							JOIN tblkpTeams AS td
+								ON td.teamid = rd.userid
+							JOIN tblUsers AS u
+								ON u.userid = td.userid
+							JOIN tblUserRankings AS ur
+								ON ur.userid = rd.userid
+									AND ur.usertype = 1
+							JOIN tblCourts AS c
+								ON c.courtid = r.courtid
+							JOIN tblMatchType AS mt
+								ON mt.id = r.matchtype
+							JOIN tblClubUser AS cu
+								ON cu.userid = u.userid
+									AND cu.clubid = " . get_clubid() . "
+									AND cu.recemail = 'y'
+					WHERE rd.reservationid = $resid
+					AND rd.usertype = 1";
+
+
     $rresult = db_query($rquery);
     $robj = mysqli_fetch_object($rresult);
 
