@@ -80,8 +80,8 @@
     </div>
 
     <div class="mb-3">
-      <label for="gender" class="form-label">Receive SMS Notifications:</label>
-      <select name="recsms" class="form-select" aria-label="Receive SMS Notifications">
+      <label for="recsms" class="form-label">Receive SMS Reminders:</label>
+      <select name="recsms" class="form-select" aria-label="Receive SMS Match Reminders">
           <?
               if  ($frm["recsms"]=='y'){
 
@@ -109,7 +109,7 @@
     ?>
    
     <div class="mb-3">
-      <label for="recleaguematchnotifications" class="form-label">Receive League Reminder Notifications:</label>
+      <label for="recleaguematchnotifications" class="form-label">Receive League Match Reminders:</label>
       <select name="recleaguematchnotifications" id="recleaguematchnotifications" class="form-select" aria-label="Receive League Match Notifications">
          <option value="n">No</option>
           <option value="y" <?=$leaguematchselected?> >Yes</option>
