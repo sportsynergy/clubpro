@@ -9,6 +9,10 @@ function send_sms_reminder($phoneNumber, $message)
     $accountSid = getenv("TWILIO_SID");
     $fromNumber = getenv("TWILIO_FROM_NUMBER") ?: "+19705172556";
 
+    if (isDebugEnabled(1)) {
+        logMessage("send_sms_reminder: phoneNumber=$phoneNumber, message=$message");
+    }
+    
     if (!$apiKey || !$apiSecret || !$accountSid) {
         logMessage("SMS reminder was not sent: Twilio credentials are not configured.");
         return false;
