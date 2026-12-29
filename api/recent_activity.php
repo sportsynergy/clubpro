@@ -1,10 +1,6 @@
 <?php
 
-/**
-* Class and Function List:
-* Function list:
-* Classes list:
-*/
+
 include ("../application.php");
 
 // set some variables from the request

@@ -111,8 +111,8 @@
 
 
       <div class="mb-3">
-        <label for="reminders" class="form-label">Email Reminders</label>
-          <select name="reminders" id="reminders" class="form-select" aria-label="Email Reminders">
+        <label for="reminders" class="form-label">Match Reminders</label>
+          <select name="reminders" id="reminders" class="form-select" aria-label="Match Reminders">
                     <option value="none">none</option>
                     <option value="24" <?=$generalPreferences["reminders"]=='24' ? "selected":""?> >24 Hours Ahead</option>
                     <option value="5" <?=$generalPreferences["reminders"]=='5' ? "selected":""?> >5:00 am</option>
@@ -122,7 +122,7 @@
                     <option value="9" <?=$generalPreferences["reminders"]=='9' ? "selected":""?> >9:00 am</option>
                     <option value="10" <?=$generalPreferences["reminders"]=='10' ? "selected":""?> >10:00 am</option>
                   </select>
-             <div id="emailreminderyHelp" class="form-text">This option is for when the email reminders for any upcoming matches will be sent out to the players. Set it to none to disable this option.</div>
+             <div id="emailreminderyHelp" class="form-text">This option is for when match reminders for any upcoming matches will be sent out to the players. Set it to none to disable this option.</div>
       </div>
 
       <div class="mb-3">

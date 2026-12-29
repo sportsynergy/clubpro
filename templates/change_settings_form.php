@@ -61,7 +61,7 @@
   </div>
   
   <div class="mb-3">
-      <label for="gender" class="form-label">Receive Email Notifications:</label>
+      <label for="recemail" class="form-label">Receive Email Notifications:</label>
       <select name="recemail" class="form-select" aria-label="Receive Email Notifications">
           <?
               if  ($frm["recemail"]=='y'){
