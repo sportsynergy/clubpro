@@ -83,7 +83,7 @@ if( isset($clubEventsResult) && mysqli_num_rows($clubEventsResult) > 0 ){
   element.classList.remove("col-1");
   element.classList.add("col-2");
   <?php
-} elseif (isset($recentActivityResult) && mysqli_num_rows($recentActivityResult) > 0) {
+} elseif (isset($siteActivityResult) && mysqli_num_rows($siteActivityResult) > 0) {
   if (isDebugEnabled(1)) logMessage("footer.php: recent activity is enabled, setting sidebar width to 2 columns");
   ?>
   element.classList.remove("col-1");
