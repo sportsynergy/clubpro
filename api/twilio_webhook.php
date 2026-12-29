@@ -25,7 +25,7 @@ if ($incomingBody === "HELP") {
         $response->message(
             $subscribed
                 ? "You have been subscribed to SMS notifications 😃. Reply HELP for help or STOP to opt out."
-                : "You have been unsubscribed from SMS notifications 😞. Reply HELP for help."
+                : "You have been unsubscribed from SMS notifications 👋. Reply HELP for help."
         );
     } else {
         $response->message(
